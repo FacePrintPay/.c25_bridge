@@ -1,273 +1,80 @@
-<!DOCTYPE html><html><head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PaTHos Virtual Platform Documentation</title>
-    <!-- Tailwind CSS with production optimization -->
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2316a34a'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-</head><body class="bg-gray-50">
-<main class="max-w-4xl mx-auto p-6">
-<div class="flex justify-between items-center border-b border-white/15 pb-4 mb-6">
-<h1 class="text-2xl font-bold">.c25_bridge</h1>
-<button onclick="m.style.display='flex';q.focus()" class="px-3 py-1.5 rounded bg-white/10 border border-white/20 text-xs">AI Prompt</button>
-</div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">bridge.py</div><pre class="text-xs whitespace-pre-wrap opacity-80">#!/usr/bin/env python3
-from http.server import HTTPServer, BaseHTTPRequestHandler
-import json, os, sys, subprocess, time
-from pathlib import Path
-from urllib.parse import urlparse, parse_qs
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>.c25_bridge | Constellation-25 &amp; AiMetaverse</title>
+  
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta http-equiv="refresh" content="0; url=https://docs.github.com/pages" />
+    <link rel="icon" type="image/x-icon" href="https://github.io/favicon.ico" />
+    <link type="text/css" href="https://github.io/css/pages.css" media="all" rel="stylesheet">
 
-HOME = Path(os.environ.get(&#x27;HOME&#x27;, &#x27;/data/data/com.termux/files/home&#x27;))
-LOG = HOME / &#x27;.c25_bridge.log&#x27;
+    <!-- Begin Jekyll SEO tag v2.8.0 -->
 
-def log(m): 
-    with open(LOG, &#x27;a&#x27;) as f: f.write(f&quot;[{time.strftime(&#x27;%H:%M:%S&#x27;)}] {m}\n&quot;)
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="GitHub Pages" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live." />
+<meta property="og:description" content="Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live." />
+<link rel="canonical" href="https://pages.github.com/" />
+<meta property="og:url" content="https://pages.github.com/" />
+<meta property="og:site_name" content="GitHub Pages" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="GitHub Pages" />
+<meta name="twitter:site" content="@github" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","description":"Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live.","headline":"GitHub Pages","name":"GitHub Pages","url":"https://pages.github.com/"}</script>
+<!-- End Jekyll SEO tag -->
 
-class Handler(BaseHTTPRequestHandler):
-    def _json(self, d, s=200):
-        self.send_response(s); self.send_header(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;); self.send_header(&#x27;Access-Control-Allow-Origin&#x27;, &#x27;*&#x27;); self.end_headers()
-        self.wfile.write(json.dumps(d).encode())
-    def do_OPTIONS(self): self.send_response(200); self.send_header(&#x27;Access-Control-Allow-Origin&#x27;, &#x27;*&#x27;); self.send_header(&#x27;Access-Control-Allow-Methods&#x27;, &#x27;GET, POST&#x27;); self.send_header(&#x27;Access-Control-Allow-Headers&#x27;, &#x27;Content-Type&#x27;); self.end_headers()
-    def do_GET(self):
-        p = urlparse(self.path).path
-        if p == &#x27;/health&#x27;: self._json({&#x27;status&#x27;: &#x27;ok&#x27;, &#x27;time&#x27;: time.time()})
-        elif p == &#x27;/api/projects&#x27;: self._json([{&#x27;name&#x27;: &#x27;VideoCourts&#x27;, &#x27;desc&#x27;: &#x27;Judicial AI&#x27;, &#x27;icon&#x27;: &#x27;⚖️&#x27;}, {&#x27;name&#x27;: &#x27;SovereignGTP&#x27;, &#x27;desc&#x27;: &#x27;Agent center&#x27;, &#x27;icon&#x27;: &#x27;🧠&#x27;}])
-        elif p == &#x27;/api/agents&#x27;: self._json([{&#x27;name&#x27;: &#x27;Earth&#x27;, &#x27;role&#x27;: &#x27;Data&#x27;, &#x27;status&#x27;: &#x27;online&#x27;}, {&#x27;name&#x27;: &#x27;Mars&#x27;, &#x27;role&#x27;: &#x27;Deploy&#x27;, &#x27;status&#x27;: &#x27;busy&#x27;}])
-        elif p == &#x27;/api/activity&#x27;: self._json([{&#x27;time&#x27;: &#x27;NOW&#x27;, &#x27;msg&#x27;: &#x27;✅ System ready&#x27;, &#x27;type&#x27;: &#x27;ok&#x27;}])
-        else: self._json({&#x27;error&#x27;: &#x27;Not found&#x27;}, 404)
-    def do_POST(self):
-        p = urlparse(self.path).path; cl = int(self.headers.get(&#x27;Content-Length&#x27;, 0))
-        body = self.rfile.read(cl).decode() if cl &gt; 0 else &#x27;{}&#x27;; data = json.loads(body) if body else {}
-        if p == &#x27;/api/chat&#x27;:
-            prompt, agent = data.get(&#x27;prompt&#x27;, &#x27;&#x27;), data.get(&#x27;agent&#x27;, &#x27;pathos&#x27;)
-            log(f&quot;CHAT: {agent} &lt;- {prompt[:50]}&quot;)
-            # Mock response (replace with real agent call)
-            resp = f&quot;🪐 {agent.upper()} received: {prompt[:50]}... *(local mock)*&quot;
-            self._json({&#x27;success&#x27;: True, &#x27;response&#x27;: resp, &#x27;agent&#x27;: agent})
-        elif p == &#x27;/api/deploy&#x27;:
-            proj, tgt = data.get(&#x27;project&#x27;, &#x27;test&#x27;), data.get(&#x27;target&#x27;, &#x27;vercel&#x27;)
-            log(f&quot;DEPLOY: {proj} -&gt; {tgt}&quot;)
-            self._json({&#x27;success&#x27;: True, &#x27;message&#x27;: f&#x27;{proj} queued for {tgt}&#x27;, &#x27;url&#x27;: f&#x27;https://{proj}-{time.time()}.vercel.app&#x27;})
-        else: self._json({&#x27;error&#x27;: &#x27;Not found&#x27;}, 404)
-    def log_message(self, fmt, *args): pass
+  
+  
+  <style>
+    .c25-topbar { position:sticky; top:0; z-index:999; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:12px 20px; background:rgba(7,10,20,0.9); backdrop-filter:blur(12px); border-bottom:1px solid rgba(148,163,184,0.18); }
+    .c25-topbar a { color:#e2e8f0; text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:8px; border:1px solid rgba(148,163,184,0.22); }
+    .c25-topbar a.btn-obs { background:#7c3aed; border-color:#7c3aed; color:#fff; }
+    .c25-topbar a.btn-grp { background:#0d9488; border-color:#0d9488; color:#fff; }
+    .c25-wrap { max-width:1080px; margin:0 auto; padding:2.2rem 1.25rem; }
+    .c25-box { background:rgba(15,23,42,0.82); border:1px solid rgba(148,163,184,0.18); border-radius:16px; padding:1.6rem; margin-bottom:1.25rem; }
+    .c25-badge { display:inline-block; padding:4px 12px; border-radius:999px; border:1px solid #38bdf8; color:#38bdf8; font-size:0.78rem; font-weight:600; margin-bottom:0.75rem; }
+    .c25-cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:1.1rem; }
+  </style>
+</head>
+<body>
+  <header class="c25-topbar">
+    <div><strong>CONSTELLATION-25</strong> <span style="color:#38bdf8;">// .c25_bridge</span></div>
+    <nav style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a href="https://github.io" target="_blank">AiMetaverse Live</a>
+      <a class="btn-obs" href="https://github.io.c25_bridge&repo=FacePrintPay/.c25_bridge" target="_blank">Obsidian WebView &nearr;</a>
+      <a class="btn-grp" href="https://github.io.c25_bridge&repo=FacePrintPay/.c25_bridge" target="_blank">System Graph &nearr;</a>
+      <a href="canvas.html">AIOS Canvas</a>
+      <a href="sponsorship.html">Sponsorship</a>
+    </nav>
+  </header>
 
-if __name__ == &#x27;__main__&#x27;:
-    port = int(sys.argv[1]) if len(sys.argv) &gt; 1 else 3100
-    server = HTTPServer((&#x27;0.0.0.0&#x27;, port), Handler)
-    log(f&quot;Bridge running on port {port}&quot;)
-    print(f&quot;🔗 Backend Bridge: http://0.0.0.0:{port}&quot;)
-    server.serve_forever()
+  <main class="c25-wrap">
+    <section class="c25-box">
+      <div class="c25-badge">LAYER_2_DOMAIN_ENGINES &bull; Apache-2.0</div>
+      
+      <h1 style="margin:0.25rem 0 0.6rem;font-size:2rem;">.c25_bridge</h1>
+      <p style="opacity:0.88;font-size:1.05rem;line-height:1.6;">Sovereign AIOS module for FacePrintPay/.c25_bridge.</p>
+      <p style="font-size:0.9rem;opacity:0.8;"><strong>Repository:</strong> <code>FacePrintPay/.c25_bridge</code> &bull; <strong>Stack:</strong> <code>HTML • JS • Python • SQL</code></p>
+    </section>
 
-# FORENSIC_CANARY: https://webhook.site/cfa5eace-f6dc-43b4-bb8d-4f4727b3c6ff?f=bridge.py
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">c25_bridge.py</div><pre class="text-xs whitespace-pre-wrap opacity-80">#!/usr/bin/env python3
-&quot;&quot;&quot;
-C25 Bridge • Fixed Version • Port Conflict Resolver
-&quot;&quot;&quot;
-import json, subprocess, os, sys, time, socket
-from http.server import HTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse
-from pathlib import Path
-
-# Configuration with port conflict detection
-def find_free_port(start_port=8080):
-    &quot;&quot;&quot;Find first available port starting from start_port&quot;&quot;&quot;
-    port = start_port
-    while True:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            try:
-                s.bind((&quot;localhost&quot;, port))
-                return port
-            except OSError:
-                port += 1
-                if port &gt; 8100:  # Don&#x27;t search forever
-                    raise OSError(&quot;No free ports in range 8080-8100&quot;)
-
-PORT = find_free_port(8080)
-print(f&quot;🔗 Bridge using port: {PORT}&quot;)
-
-# Your existing agent paths
-AGENT_PATHS = {
-    &#x27;pathos&#x27;: Path.home() / &#x27;PaTHos&#x27; / &#x27;pathos_router.py&#x27;,
-    &#x27;earth&#x27;: Path.home() / &#x27;planetary_agents&#x27; / &#x27;earth_agent.py&#x27;,
-    &#x27;mars&#x27;: Path.home() / &#x27;sovereign_gtp&#x27; / &#x27;mars_deploy.py&#x27;,
-    # ... add all 25 agents
-}
-
-class C25Handler(BaseHTTPRequestHandler):
-    def log_message(self, format, *args):
-        pass  # Silent logging
-        
-    def _send_json(self, data, status=200):
-        self.send_response(status)
-        self.send_header(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;)
-        self.send_header(&#x27;Access-Control-Allow-Origin&#x27;, &#x27;*&#x27;)
-        self.end_headers()
-        self.wfile.write(json.dumps(data).encode())
-    
-    def do_GET(self):
-        if self.path == &#x27;/health&#x27;:
-            self._send_json({
-                &#x27;status&#x27;: &#x27;healthy&#x27;,
-                &#x27;port&#x27;: PORT,
-                &#x27;timestamp&#x27;: time.time(),
-                &#x27;agents_online&#x27;: sum(1 for p in AGENT_PATHS.values() if p.exists())
-            })
-        else:
-            self._send_json({&#x27;error&#x27;: &#x27;Not found&#x27;}, 404)
-    
-    def do_POST(self):
-        content_len = int(self.headers.get(&#x27;Content-Length&#x27;, 0))
-        body = self.rfile.read(content_len).decode() if content_len &gt; 0 else &#x27;{}&#x27;
-        
-        try:
-            data = json.loads(body)
-        except json.JSONDecodeError:
-            self._send_json({&#x27;error&#x27;: &#x27;Invalid JSON&#x27;}, 400)
-            return
-        
-        if self.path == &#x27;/api/chat&#x27;:
-            agent = data.get(&#x27;agent&#x27;, &#x27;pathos&#x27;)
-            prompt = data.get(&#x27;prompt&#x27;, &#x27;&#x27;)
-            
-            if agent not in AGENT_PATHS:
-                self._send_json({&#x27;error&#x27;: f&#x27;Agent not found: {agent}&#x27;}, 404)
-                return
-            
-            script_path = AGENT_PATHS[agent]
-            if not script_path.exists():
-                self._send_json({&#x27;error&#x27;: f&#x27;Script not found: {script_path}&#x27;}, 404)
-                return
-            
-            # Execute agent script
-            try:
-                result = subprocess.run([
-                    sys.executable, str(script_path),
-                    &#x27;--prompt&#x27;, prompt,
-                    &#x27;--agent&#x27;, agent,
-                    &#x27;--format&#x27;, &#x27;json&#x27;
-                ], capture_output=True, text=True, timeout=120, cwd=script_path.parent)
-                
-                self._send_json({
-                    &#x27;success&#x27;: result.returncode == 0,
-                    &#x27;agent&#x27;: agent,
-                    &#x27;prompt&#x27;: prompt,
-                    &#x27;response&#x27;: result.stdout.strip(),
-                    &#x27;error&#x27;: result.stderr.strip() if result.returncode != 0 else None,
-                    &#x27;exit_code&#x27;: result.returncode
-                })
-                
-            except subprocess.TimeoutExpired:
-                self._send_json({
-                    &#x27;success&#x27;: False,
-                    &#x27;error&#x27;: &#x27;Agent timeout after 120s&#x27;,
-                    &#x27;response&#x27;: &#x27;⏱️ Agent processing timeout&#x27;
-                }, 500)
-            except Exception as e:
-                self._send_json({
-                    &#x27;success&#x27;: False,
-                    &#x27;error&#x27;: str(e),
-                    &#x27;response&#x27;: f&#x27;❌ Agent error: {str(e)}&#x27;
-                }, 500)
-        
-        else:
-            self._send_json({&#x27;error&#x27;: &#x27;Not found&#x27;}, 404)
-
-def run_server():
-    server = HTTPServer((&#x27;0.0.0.0&#x27;, PORT), C25Handler)
-    print(f&quot;🚀 C25 Bridge running on http://localhost:{PORT}&quot;)
-    print(f&quot;   Health: GET /health&quot;)
-    print(f&quot;   Chat: POST /api/chat&quot;)
-    server.serve_forever()
-
-if __name__ == &#x27;__main__&#x27;:
-    run_server()
-
-# FORENSIC_CANARY: https://webhook.site/cfa5eace-f6dc-43b4-bb8d-4f4727b3c6ff?f=c25_bridge.py
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">vercel.json</div><pre class="text-xs whitespace-pre-wrap opacity-80">{
-  &quot;version&quot;: 2,
-  &quot;buildCommand&quot;: &quot;&quot;,
-  &quot;outputDirectory&quot;: &quot;.&quot;,
-  &quot;cleanUrls&quot;: true,
-  &quot;trailingSlash&quot;: false
-}
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">.aios/blueprint.md</div><pre class="text-xs whitespace-pre-wrap opacity-80"># AI OS Blueprint for .c25_bridge
-
-Project:
-- .c25_bridge
-- AI OS runtime
-
-Primary agents:
-1. Security controls
-2. Memory orchestration
-3. Tool routing
-4. Governed execution
-
-Operational loop:
-Plan -&gt; Reason -&gt; Tool -&gt; Validate -&gt; Repeat
-
-Governance:
-- sandbox risky shell actions
-- require human approval for high-risk operations
-- keep memory, logs, and state audited
-- validate every tool invocation
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">.aios/manifest.json</div><pre class="text-xs whitespace-pre-wrap opacity-80">{
-  &quot;project&quot;: &quot;.c25_bridge&quot;,
-  &quot;tagline&quot;: &quot;AI OS runtime&quot;,
-  &quot;ai_os&quot;: true,
-  &quot;layers&quot;: {
-    &quot;ui&quot;: [&quot;TypeScript&quot;, &quot;HTML&quot;, &quot;CSS&quot;],
-    &quot;orchestration&quot;: [&quot;Python&quot;, &quot;Agent loops&quot;, &quot;Memory&quot;, &quot;Model routing&quot;],
-    &quot;system_engine&quot;: [&quot;C++&quot;, &quot;Rust&quot;, &quot;Vector DB&quot;, &quot;LLM runtime&quot;],
-    &quot;kernel_core&quot;: [&quot;C&quot;, &quot;Assembly&quot;, &quot;HAL&quot;, &quot;MMU&quot;]
-  },
-  &quot;agents&quot;: [
-    &quot;Security controls&quot;,
-    &quot;Memory orchestration&quot;,
-    &quot;Tool routing&quot;,
-    &quot;Governed execution&quot;
-  ]
-}
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">prompts/aios_core.md</div><pre class="text-xs whitespace-pre-wrap opacity-80"># AI OS Prompt Layer for .c25_bridge
-
-Operational directive:
-- Reason before action
-- Validate tool output
-- Maintain human approval for risky operations
-- Prefer modular solutions
-- Preserve memory and context integrity
-- Keep all state changes auditable
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">scripts/aios_bootstrap.sh</div><pre class="text-xs whitespace-pre-wrap opacity-80">#!/usr/bin/env bash
-set -euo pipefail
-
-echo &quot;AI OS bootstrap initiated for .c25_bridge&quot;
-echo &quot;Plan -&gt; Reason -&gt; Tool -&gt; Validate -&gt; Repeat&quot;
-</pre></div></main>
-<div id="m" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-<div class="w-full max-w-xl rounded-xl border border-white/20 bg-slate-950 p-4 flex flex-col gap-3 max-h-[80vh]">
-<div class="flex justify-between items-center border-b border-white/10 pb-2">
-<span class="font-bold text-sm">.c25_bridge // AI Prompt</span>
-<button onclick="m.style.display='none'" class="text-xs px-2 py-1 border border-white/20 rounded">X</button>
-</div>
-<div id="log" class="overflow-y-auto text-xs space-y-2 min-h-[150px] opacity-90"><div>Prompt ready. Search codebase or ask about functions:</div></div>
-<div class="flex gap-2">
-<input id="q" autofocus onkeydown="if(event.key==='Enter')ask()" placeholder="Ask .c25_bridge..." class="flex-1 bg-black border border-white/20 rounded px-3 py-2 text-sm">
-<button onclick="ask()" class="bg-white text-black font-bold px-4 py-2 rounded text-sm">Send</button>
-</div></div></div>
-<script id="db" type="application/json">[{"path": "bridge.py", "content": "#!/usr/bin/env python3\nfrom http.server import HTTPServer, BaseHTTPRequestHandler\nimport json, os, sys, subprocess, time\nfrom pathlib import Path\nfrom urllib.parse import urlparse, parse_qs\n\nHOME = Path(os.environ.get('HOME', '/data/data/com.termux/files/home'))\nLOG = HOME / '.c25_bridge.log'\n\ndef log(m): \n    with open(LOG, 'a') as f: f.write(f\"[{time.strftime('%H:%M:%S')}] {m}\\n\")\n\nclass Handler(BaseHTTPRequestHandler):\n    def _json(self, d, s=200):\n        self.send_response(s); self.send_header('Content-Type', 'application/json'); self.send_header('Access-Control-Allow-Origin', '*'); self.end_headers()\n        self.wfile.write(json.dumps(d).encode())\n    def do_OPTIONS(self): self.send_response(200); self.send_header('Access-Control-Allow-Origin', '*'); self.send_header('Access-Control-Allow-Methods', 'GET, POST'); self.send_header('Access-Control-Allow-Headers', 'Content-Type'); self.end_headers()\n    def do_GET(self):\n        p = urlparse(self.path).path\n        if p == '/health': self._json({'status': 'ok', 'time': time.time()})\n        elif p == '/api/projects': self._json([{'name': 'VideoCourts', 'desc': 'Judicial AI', 'icon': '\u2696\ufe0f'}, {'name': 'SovereignGTP', 'desc': 'Agent center', 'icon': '\ud83e\udde0'}])\n        elif p == '/api/agents': self._json([{'name': 'Earth', 'role': 'Data', 'status': 'online'}, {'name': 'Mars', 'role': 'Deploy', 'status': 'busy'}])\n        elif p == '/api/activity': self._json([{'time': 'NOW', 'msg': '\u2705 System ready', 'type': 'ok'}])\n        else: self._json({'error': 'Not found'}, 404)\n    def do_POST(self):\n        p = urlparse(self.path).path; cl = int(self.headers.get('Content-Length', 0))\n        body = self.rfile.read(cl).decode() if cl > 0 else '{}'; data = json.loads(body) if body else {}\n        if p == '/api/chat':\n            prompt, agent = data.get('prompt', ''), data.get('agent', 'pathos')\n            log(f\"CHAT: {agent} <- {prompt[:50]}\")\n            # Mock response (replace with real agent call)\n            resp = f\"\ud83e\ude90 {agent.upper()} received: {prompt[:50]}... *(local mock)*\"\n            self._json({'success': True, 'response': resp, 'agent': agent})\n        elif p == '/api/deploy':\n            proj, tgt = data.get('project', 'test'), data.get('target', 'vercel')\n            log(f\"DEPLOY: {proj} -> {tgt}\")\n            self._json({'success': True, 'message': f'{proj} queued for {tgt}', 'url': f'https://{proj}-{time.time()}.vercel.app'})\n        else: self._json({'error': 'Not found'}, 404)\n    def log_message(self, fmt, *args): pass\n\nif __name__ == '__main__':\n    port = int(sys.argv[1]) if len(sys.argv) > 1 else 3100\n    server = HTTPServer(('0.0.0.0', port), Handler)\n    log(f\"Bridge running on port {port}\")\n    print(f\"\ud83d\udd17 Backend Bridge: http://0.0.0.0:{port}\")\n    server.serve_forever()\n\n# FORENSIC_CANARY: https://webhook.site/cfa5eace-f6dc-43b4-bb8d-4f4727b3c6ff?f=bridge.py\n"}, {"path": "c25_bridge.py", "content": "#!/usr/bin/env python3\n\"\"\"\nC25 Bridge \u2022 Fixed Version \u2022 Port Conflict Resolver\n\"\"\"\nimport json, subprocess, os, sys, time, socket\nfrom http.server import HTTPServer, BaseHTTPRequestHandler\nfrom urllib.parse import urlparse\nfrom pathlib import Path\n\n# Configuration with port conflict detection\ndef find_free_port(start_port=8080):\n    \"\"\"Find first available port starting from start_port\"\"\"\n    port = start_port\n    while True:\n        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:\n            try:\n                s.bind((\"localhost\", port))\n                return port\n            except OSError:\n                port += 1\n                if port > 8100:  # Don't search forever\n                    raise OSError(\"No free ports in range 8080-8100\")\n\nPORT = find_free_port(8080)\nprint(f\"\ud83d\udd17 Bridge using port: {PORT}\")\n\n# Your existing agent paths\nAGENT_PATHS = {\n    'pathos': Path.home() / 'PaTHos' / 'pathos_router.py',\n    'earth': Path.home() / 'planetary_agents' / 'earth_agent.py',\n    'mars': Path.home() / 'sovereign_gtp' / 'mars_deploy.py',\n    # ... add all 25 agents\n}\n\nclass C25Handler(BaseHTTPRequestHandler):\n    def log_message(self, format, *args):\n        pass  # Silent logging\n        \n    def _send_json(self, data, status=200):\n        self.send_response(status)\n        self.send_header('Content-Type', 'application/json')\n        self.send_header('Access-Control-Allow-Origin', '*')\n        self.end_headers()\n        self.wfile.write(json.dumps(data).encode())\n    \n    def do_GET(self):\n        if self.path == '/health':\n            self._send_json({\n                'status': 'healthy',\n                'port': PORT,\n                'timestamp': time.time(),\n                'agents_online': sum(1 for p in AGENT_PATHS.values() if p.exists())\n            })\n        else:\n            self._send_json({'error': 'Not found'}, 404)\n    \n    def do_POST(self):\n        content_len = int(self.headers.get('Content-Length', 0))\n        body = self.rfile.read(content_len).decode() if content_len > 0 else '{}'\n        \n        try:\n            data = json.loads(body)\n        except json.JSONDecodeError:\n            self._send_json({'error': 'Invalid JSON'}, 400)\n            return\n        \n        if self.path == '/api/chat':\n            agent = data.get('agent', 'pathos')\n            prompt = data.get('prompt', '')\n            \n            if agent not in AGENT_PATHS:\n                self._send_json({'error': f'Agent not found: {agent}'}, 404)\n                return\n            \n            script_path = AGENT_PATHS[agent]\n            if not script_path.exists():\n                self._send_json({'error': f'Script not found: {script_path}'}, 404)\n                return\n            \n            # Execute agent script\n            try:\n                result = subprocess.run([\n                    sys.executable, str(script_path),\n                    '--prompt', prompt,\n                    '--agent', agent,\n                    '--format', 'json'\n                ], capture_output=True, text=True, timeout=120, cwd=script_path.parent)\n                \n                self._send_json({\n                    'success': result.returncode == 0,\n                    'agent': agent,\n                    'prompt': prompt,\n                    'response': result.stdout.strip(),\n                    'error': result.stderr.strip() if result.returncode != 0 else None,\n                    'exit_code': result.returncode\n                })\n                \n            except subprocess.TimeoutExpired:\n                self._send_json({\n                    'success': False,\n                    'error': 'Agent timeout after 120s',\n                    'response': '\u23f1\ufe0f Agent processing timeout'\n                }, 500)\n            except Exception as e:\n                self._send_json({\n                    'success': False,\n                    'error': str(e),\n                    'response': f'\u274c Agent error: {str(e)}'\n                }, 500)\n        \n        else:\n            self._send_json({'error': 'Not found'}, 404)\n\ndef run_server():\n    server = HTTPServer(('0.0.0.0', PORT), C25Handler)\n    print(f\"\ud83d\ude80 C25 Bridge running on http://localhost:{PORT}\")\n    print(f\"   Health: GET /health\")\n    print(f\"   Chat: POST /api/chat\")\n    server.serve_forever()\n\nif __name__ == '__main__':\n    run_server()\n\n# FORENSIC_CANARY: https://webhook.site/cfa5eace-f6dc-43b4-bb8d-4f4727b3c6ff?f=c25_bridge.py\n"}, {"path": "vercel.json", "content": "{\n  \"version\": 2,\n  \"buildCommand\": \"\",\n  \"outputDirectory\": \".\",\n  \"cleanUrls\": true,\n  \"trailingSlash\": false\n}\n"}, {"path": ".aios/blueprint.md", "content": "# AI OS Blueprint for .c25_bridge\n\nProject:\n- .c25_bridge\n- AI OS runtime\n\nPrimary agents:\n1. Security controls\n2. Memory orchestration\n3. Tool routing\n4. Governed execution\n\nOperational loop:\nPlan -> Reason -> Tool -> Validate -> Repeat\n\nGovernance:\n- sandbox risky shell actions\n- require human approval for high-risk operations\n- keep memory, logs, and state audited\n- validate every tool invocation\n"}, {"path": ".aios/manifest.json", "content": "{\n  \"project\": \".c25_bridge\",\n  \"tagline\": \"AI OS runtime\",\n  \"ai_os\": true,\n  \"layers\": {\n    \"ui\": [\"TypeScript\", \"HTML\", \"CSS\"],\n    \"orchestration\": [\"Python\", \"Agent loops\", \"Memory\", \"Model routing\"],\n    \"system_engine\": [\"C++\", \"Rust\", \"Vector DB\", \"LLM runtime\"],\n    \"kernel_core\": [\"C\", \"Assembly\", \"HAL\", \"MMU\"]\n  },\n  \"agents\": [\n    \"Security controls\",\n    \"Memory orchestration\",\n    \"Tool routing\",\n    \"Governed execution\"\n  ]\n}\n"}, {"path": "prompts/aios_core.md", "content": "# AI OS Prompt Layer for .c25_bridge\n\nOperational directive:\n- Reason before action\n- Validate tool output\n- Maintain human approval for risky operations\n- Prefer modular solutions\n- Preserve memory and context integrity\n- Keep all state changes auditable\n"}, {"path": "scripts/aios_bootstrap.sh", "content": "#!/usr/bin/env bash\nset -euo pipefail\n\necho \"AI OS bootstrap initiated for .c25_bridge\"\necho \"Plan -> Reason -> Tool -> Validate -> Repeat\"\n"}]</script>
-<script>
-const DB=JSON.parse(db.textContent);q.focus();
-function ask(){const v=q.value.trim();if(!v)return;q.value='';log.innerHTML+=`<div class="p-2 bg-white/10 rounded"><b>You:</b> ${v}</div>`;const h=DB.filter(f=>f.path.toLowerCase().includes(v.toLowerCase())||f.content.toLowerCase().includes(v.toLowerCase()));log.innerHTML+=`<div class="p-2 bg-white/5 rounded whitespace-pre-wrap">${h.length?h.slice(0,2).map(x=>x.path+':\n'+x.content.slice(0,400)).join('\n\n'):'Files: '+DB.map(x=>x.path).join(', ')}</div>`;log.scrollTop=log.scrollHeight;}
-</script></body></html>
+    <div class="c25-cols">
+      <section class="c25-box">
+        <h2 style="margin-top:0;font-size:1.15rem;color:#38bdf8;">Node Purpose &amp; End-User Context</h2>
+        <p style="opacity:0.85;font-size:0.93rem;line-height:1.55;">Provides verified web portal, API endpoints, and AIOS mesh integration for .c25_bridge.</p>
+      </section>
+      <section class="c25-box">
+        <h2 style="margin-top:0;font-size:1.15rem;color:#38bdf8;">Chained Runtime &amp; Manifests</h2>
+        <p style="font-size:0.88rem;line-height:1.65;">
+          <strong>Entrypoint Chain:</strong> <code>./entrypoint_chain.sh</code><br/>
+          <strong>Control Plane:</strong> <code>.aios/manifest.json</code> &bull; <code>BUILD_MANIFEST.json</code><br/>
+          <strong>Notebook:</strong> <code>notebooks/.c25_bridge_aios.ipynb</code>
+        </p>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
